@@ -46,11 +46,11 @@ export const useMetroStore = create<MetroState>((set, get) => ({
   showPassPlanPanel: false,
 
   setStartStation: (id) => {
-    set({ startStationId: id, routeResults: new Map(), highlightedRoute: null, error: null });
+    set({ startStationId: id, routeResults: new Map(), highlightedRoute: null, error: null, passPlanRecommendations: [] });
   },
 
   setEndStation: (id) => {
-    set({ endStationId: id, routeResults: new Map(), highlightedRoute: null, error: null });
+    set({ endStationId: id, routeResults: new Map(), highlightedRoute: null, error: null, passPlanRecommendations: [] });
   },
 
   setSelectedStrategy: (strategy) => {
@@ -58,10 +58,15 @@ export const useMetroStore = create<MetroState>((set, get) => ({
     const results = get().routeResults;
     const route = results.get(strategy) ?? null;
     set({ highlightedRoute: route });
+    if (route) {
+      get().calculatePassPlans();
+    } else {
+      set({ passPlanRecommendations: [] });
+    }
   },
 
   setTimePeriod: (period) => {
-    set({ timePeriod: period, routeResults: new Map(), highlightedRoute: null });
+    set({ timePeriod: period, routeResults: new Map(), highlightedRoute: null, passPlanRecommendations: [] });
   },
 
   toggleBlockedStation: (id) => {
@@ -70,11 +75,11 @@ export const useMetroStore = create<MetroState>((set, get) => ({
     const newBlocked = exists
       ? blockedStations.filter((s) => s !== id)
       : [...blockedStations, id];
-    set({ blockedStations: newBlocked, routeResults: new Map(), highlightedRoute: null });
+    set({ blockedStations: newBlocked, routeResults: new Map(), highlightedRoute: null, passPlanRecommendations: [] });
   },
 
   clearBlockedStations: () => {
-    set({ blockedStations: [], routeResults: new Map(), highlightedRoute: null });
+    set({ blockedStations: [], routeResults: new Map(), highlightedRoute: null, passPlanRecommendations: [] });
   },
 
   calculateRoutes: () => {
@@ -128,6 +133,11 @@ export const useMetroStore = create<MetroState>((set, get) => ({
 
   setHighlightedRoute: (route) => {
     set({ highlightedRoute: route });
+    if (route) {
+      get().calculatePassPlans();
+    } else {
+      set({ passPlanRecommendations: [] });
+    }
   },
 
   setMonthlyTrips: (trips) => {
